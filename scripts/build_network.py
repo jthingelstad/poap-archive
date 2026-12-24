@@ -197,7 +197,9 @@ td.c1{{background:rgba(42,111,151,.12)}}td.c2{{background:rgba(42,111,151,.25)}}
 </main>
 <footer>Built by <code>scripts/build_network.py</code> from <code>compass/created_drop_tokens.json</code>, <code>network/collector_sizes.json</code> and <code>network/ens.json</code>. Names are primary ENS records from ensdata.net on 2026-10-17. Layout is a force-directed pass computed at build time; the picture is static SVG and the highlighting is a little inline script.</footer>
 <script>
-const D={json.dumps(data, separators=(",", ":"))};
+const D={json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")};
+// Names come from ENS records and drop titles: text, never markup.
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const panel=document.getElementById('panel'), lines=[...document.querySelectorAll('#edges line')], P=[...document.querySelectorAll('.p')], DR=[...document.querySelectorAll('.d')];
 const byP=D.people.map(()=>[]), byD=D.drops.map(()=>[]);
 D.edges.forEach(([p,d],i)=>{{byP[p].push([d,i]);byD[d].push([p,i]);}});
@@ -206,15 +208,15 @@ function dimAll(){{for(const el of [...lines,...P,...DR]) el.classList.add('dim'
 function showDrop(i){{reset();dimAll();const d=D.drops[i];DR[i].classList.replace('dim','hi');
   const others=new Map();for(const [p,e] of byD[i]){{P[p].classList.replace('dim','hi');lines[e].classList.replace('dim','hi');for(const [d2] of byP[p]) if(d2!==i) others.set(d2,(others.get(d2)||0)+1);}}
   for(const d2 of others.keys()) DR[d2].classList.remove('dim');
-  const top=[...others].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([d2,n])=>`<li>${{n}} also hold <a href="#" data-drop="${{d2}}">${{D.drops[d2].name}}</a></li>`).join('');
-  const who=byD[i].map(([p])=>p).sort((a,b)=>D.people[b].n-D.people[a].n).map(p=>`<a href="#" data-person="${{p}}" title="${{D.people[p].addr}}">${{D.people[p].name}}</a>`).join(', ');
-  panel.innerHTML=`<h3>${{d.name}}</h3><p>${{D.series[d.series].label}} · ${{d.date}} · ${{d.mints}} people minted it</p><ul>${{top}}</ul><p class="who">${{who}}</p><a class="tl" href="index.html#drop-${{d.id}}">See it on the timeline →</a>`;}}
+  const top=[...others].sort((a,b)=>b[1]-a[1]).slice(0,6).map(([d2,n])=>`<li>${{n}} also hold <a href="#" data-drop="${{d2}}">${{E(D.drops[d2].name)}}</a></li>`).join('');
+  const who=byD[i].map(([p])=>p).sort((a,b)=>D.people[b].n-D.people[a].n).map(p=>`<a href="#" data-person="${{p}}" title="${{E(D.people[p].addr)}}">${{E(D.people[p].name)}}</a>`).join(', ');
+  panel.innerHTML=`<h3>${{E(d.name)}}</h3><p>${{E(D.series[d.series].label)}} · ${{d.date}} · ${{d.mints}} people minted it</p><ul>${{top}}</ul><p class="who">${{who}}</p><a class="tl" href="index.html#drop-${{d.id}}">See it on the timeline →</a>`;}}
 function showPerson(i){{reset();dimAll();const p=D.people[i];P[i].classList.replace('dim','hi');
   const ds=byP[i].map(([d,e])=>{{lines[e].classList.replace('dim','hi');DR[d].classList.remove('dim');return d;}}).sort((a,b)=>D.drops[a].date<D.drops[b].date?-1:1);
-  panel.innerHTML=`<h3><a href="${{p.url}}" title="${{p.addr}}">${{p.name}}</a></h3><p>holds ${{p.n}} of Jamie's drops · ${{p.total||'?'}} POAPs in total</p><ul>${{ds.map(d=>`<li><a href="#" data-drop="${{d}}">${{D.drops[d].name}}</a> <small>${{D.drops[d].date}}</small></li>`).join('')}}</ul>`;}}
+  panel.innerHTML=`<h3><a href="${{E(p.url)}}" title="${{E(p.addr)}}">${{E(p.name)}}</a></h3><p>holds ${{p.n}} of Jamie's drops · ${{p.total||'?'}} POAPs in total</p><ul>${{ds.map(d=>`<li><a href="#" data-drop="${{d}}">${{E(D.drops[d].name)}}</a> <small>${{D.drops[d].date}}</small></li>`).join('')}}</ul>`;}}
 function showSeries(s){{reset();dimAll();const set=new Set();D.drops.forEach((d,i)=>{{if(d.series===s){{DR[i].classList.replace('dim','hi');for(const [p,e] of byD[i]){{P[p].classList.remove('dim');lines[e].classList.remove('dim');set.add(p);}}}}}});
   document.querySelector(`.lg[data-s="${{s}}"]`).classList.add('on');
-  panel.innerHTML=`<h3>${{D.series[s].label}}</h3><p>${{D.drops.filter(d=>d.series===s).length}} drops · ${{set.size}} people hold at least one</p>`;}}
+  panel.innerHTML=`<h3>${{E(D.series[s].label)}}</h3><p>${{D.drops.filter(d=>d.series===s).length}} drops · ${{set.size}} people hold at least one</p>`;}}
 DR.forEach((el,i)=>el.addEventListener('click',()=>showDrop(i)));P.forEach((el,i)=>el.addEventListener('click',()=>showPerson(i)));
 document.querySelectorAll('.lg[data-s]').forEach(b=>b.addEventListener('click',()=>showSeries(b.dataset.s)));
 document.getElementById('clear').addEventListener('click',()=>{{reset();panel.innerHTML='<h3>Pick a drop or a person</h3>';}});
