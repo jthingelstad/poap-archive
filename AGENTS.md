@@ -14,6 +14,13 @@ lists what each folder holds and where it came from.
 - Rebuild the gallery with `python3 -I scripts/build_gallery.py`.
 - Compass (`public.compass.poap.tech/v1/graphql`) caps pages at 100 rows.
 - "POAP KINGS" is a Clash Royale clan, unrelated to the protocol.
+- **Drops marked `private` are unlisted, not private.** In POAP's data `private: true`
+  meant a drop was not listed in POAP's public gallery; its tokens and holders were
+  always public on chain. The 15 such drops Jamie made have public pages here on purpose.
+  Jamie, 2026-10-17: "Private drops aren't really private. Just not publicly shared."
+  Jamie again, 2026-12-24, after a security review raised it: "Private POAPs were not
+  private more unlisted. Those are fine Public on site." Not a finding; do not raise it
+  again.
 - This repo is public on GitHub. Never commit personal email, private notes, contact
   details or secrets. Private notes live outside the repo (`~/Projects/poap-archive-private/`
   and `s3://poap-archive-<account>-us-east-1/private/`).
